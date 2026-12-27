@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Short Message · Long Message </title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            image-rendering: pixelated;
+        }
+
+        body {
+            background: #FFF7F0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            padding: 1.5rem;
+        }
+
+        .wish-card {
+            background: #FFFFFF;
+            padding: 3rem 2.5rem 2.8rem;
+            border: 4px solid #FFB7C5;
+            box-shadow: 
+                8px 8px 0 #C9B6E4,
+                inset -4px -4px 0 #FFE29A;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .wish-card::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border: 4px solid #B8D8F0;
+            pointer-events: none;
+        }
+
+        .wish-card::after {
+            content: "▣";
+            position: absolute;
+            bottom: 8px;
+            right: 12px;
+            font-size: 0.8rem;
+            color: #C9B6E4;
+            opacity: 0.3;
+        }
+
+        .wish-card:hover {
+            border-color: #C9B6E4;
+            box-shadow: 
+                8px 8px 0 #FFB7C5,
+                inset -4px -4px 0 #FFE29A;
+        }
+
+        .wish-intro {
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #FFB7C5;
+            margin-bottom: 1.8rem;
+            border-bottom: 4px solid #B8D8F0;
+            padding: 0 0.5rem 1rem;
+            display: inline-block;
+            text-shadow: 2px 2px 0 #C9B6E4;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .wish-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 2rem;
+            min-width: 140px;
+            font-size: 0.7rem;
+            font-family: inherit;
+            border: 4px solid #5A4A52;
+            color: #5A4A52;
+            cursor: pointer;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 0 rgba(255, 247, 240, 0.5);
+            background: #FFFFFF;
+            box-shadow: 
+                4px 4px 0 #C9B6E4,
+                inset -2px -2px 0 #FFE29A;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+        }
+
+        .wish-btn.short { background: #FFB7C5; }
+        .wish-btn.long  { background: #B8D8F0; }
+
+        .wish-btn.short:hover { background: #FFCAD5; }
+        .wish-btn.long:hover  { background: #C9E2F5; }
+
+        .wish-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 
+                2px 2px 0 #C9B6E4,
+                inset -2px -2px 0 #FFE29A;
+        }
+
+        .wish-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0 #C9B6E4;
+        }
+
+        .wish-btn::before { content: "[ "; color: #5A4A52; opacity: 0.7; }
+        .wish-btn::after  { content: " ]"; color: #5A4A52; opacity: 0.7; }
+
+        .wish-btn:focus-visible {
+            outline: 4px solid #FFE29A;
+            outline-offset: 4px;
+        }
+
+        .hidden-message {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            margin: 0;
+            transition: max-height 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        opacity 0.6s ease, 
+                        margin 0.6s ease;
+        }
+
+        .hidden-message.show {
+            max-height: 800px;
+            opacity: 1;
+            margin-top: 2rem;
+        }
+
+        .reveal-text {
+            font-size: 2rem;
+            color: #5A4A52;
+            text-shadow: 3px 3px 0 #FFB7C5, 5px 5px 0 #C9B6E4;
+            letter-spacing: 0.05em;
+            line-height: 1.5;
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .reveal-text .emoji {
+            display: inline-block;
+            animation: float 2s ease-in-out infinite;
+            font-size: 2.4rem;
+        }
+
+        .reveal-text.long-wish {
+            font-size: 0.85rem;
+            text-shadow: 2px 2px 0 #FFB7C5, 3px 3px 0 #C9B6E4;
+            line-height: 2.2;
+            max-width: 100%;
+            word-wrap: break-word;
+        }
+
+        .reveal-text.long-wish .emoji {
+            font-size: 1.6rem;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-8px); }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.1);
+            }
+            80% {
+                transform: scale(0.95);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .footnote {
+            margin-top: 2.5rem;
+            font-size: 0.55rem;
+            color: #C9B6E4;
+            letter-spacing: 0.05em;
+            border-top: 4px solid #B8D8F0;
+            padding-top: 1.5rem;
+            min-height: 3rem;
+            transition: opacity 0.2s ease;
+        }
+
+        .footnote span {
+            display: inline-block;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50%      { opacity: 0.3; }
+        }
+
+        @media (max-width: 480px) {
+            .wish-card { padding: 2rem 1.2rem 1.8rem; }
+            .button-group { gap: 1rem; }
+            .wish-btn {
+                min-width: 100px;
+                padding: 0.8rem 1.2rem;
+                font-size: 0.55rem;
+            }
+            .wish-intro { font-size: 0.6rem; }
+            .reveal-text { font-size: 1.3rem; }
+            .reveal-text.long-wish { font-size: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wish-card">
+        <div class="wish-intro">I'm sorryy babyyy</div>
+
+        <div class="button-group">
+            <button class="wish-btn short" id="shortWishBtn"> Short Message</button>
+            <button class="wish-btn long" id="longWishBtn"> Long Message</button>
+        </div>
+
+        <div class="hidden-message" id="shortMessage">
+            <div class="reveal-text">
+                <span class="emoji">💝</span><br />
+                I love you so much Kyi Phyu!
+            </div>
+        </div>
+
+        <div class="hidden-message" id="longMessage">
+            <div class="reveal-text long-wish" id="longWishText">
+                <span class="emoji">☁️</span><br />
+            </div>
+        </div>
+
+        <div class="footnote" id="wishMessage">
+            <span>· here's something for you ·</span>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const shortBtn = document.getElementById('shortWishBtn');
+            const longBtn = document.getElementById('longWishBtn');
+            const msgBox = document.getElementById('wishMessage');
+            const shortMessage = document.getElementById('shortMessage');
+            const longMessage = document.getElementById('longMessage');
+            const longWishText = document.getElementById('longWishText');
+
+            let shortOpen = false;
+            let longOpen = false;
+
+            const longMessages = [
+                `Akyr gyi atu tu shi thwr ya ag nor!  \n\nI want to tell you how much I love you. I love your eyes, and I love when you smile, especially how your dimple appears when you smile. I love your hair, and the way you fixing your bangs. I love your very kissable forehead, your little nose, and your little hands. I love your good manners, the gesture you make when you dislike something. I love the way whenever you listen to me, it's the first time in a long time that someone actually cares about me and it feels like I'm alive again. From now on I will trust you, whatever it is, good or bad, that's my choice. My priority is to make you happy. I always feel guilty for not believing you. I realllly want to grow old with you.
+
+Ko Ko tg pan pr tl nor. Aynn Cx tl kha layy lay yay 💝💝💝💝<3333`
+            ];
+
+            function updateFootnote(text) {
+                if (!msgBox) return;
+                msgBox.style.opacity = '0';
+                setTimeout(() => {
+                    msgBox.innerHTML = `<span>· ${text} ·</span>`;
+                    msgBox.style.opacity = '1';
+                }, 150);
+            }
+
+            function closeAllMessages() {
+                shortMessage.classList.remove('show');
+                longMessage.classList.remove('show');
+                shortOpen = false;
+                longOpen = false;
+            }
+
+            shortBtn.addEventListener('click', () => {
+                if (longOpen) {
+                    longMessage.classList.remove('show');
+                    longOpen = false;
+                }
+                
+                shortOpen = !shortOpen;
+                
+                if (shortOpen) {
+                    shortMessage.classList.add('show');
+                    updateFootnote("for you");
+                } else {
+                    shortMessage.classList.remove('show');
+                    updateFootnote("here's something for you");
+                }
+            });
+
+            longBtn.addEventListener('click', () => {
+                if (shortOpen) {
+                    shortMessage.classList.remove('show');
+                    shortOpen = false;
+                }
+                
+                longOpen = !longOpen;
+                
+                if (longOpen) {
+                    const randomMsg = longMessages[Math.floor(Math.random() * longMessages.length)];
+                    longWishText.innerHTML = `<span class="emoji">☁️</span><br />${randomMsg.replace(/\n/g, '<br />')}`;
+                    longMessage.classList.add('show');
+                    updateFootnote("a little reminder");
+                } else {
+                    longMessage.classList.remove('show');
+                    updateFootnote("here's something for you");
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
